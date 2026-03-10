@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>游戏管理系统 - 管理端</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+        }
+
+        .nav-links {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 25px;
+            transition: all 0.3s;
+        }
+
+        .nav-links a:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+
+        .card h2 {
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            background: #f5f5f5;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-danger {
+            background: #ff4757;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #ff3344;
+        }
+
+        .games-list {
+            margin-top: 20px;
+        }
+
+        .game-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .game-info h3 {
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .game-info p {
+            color: #888;
+            font-size: 14px;
+        }
+
+        .game-info .category-tag {
+            display: inline-block;
+            padding: 3px 10px;
+            background: #667eea;
+            color: white;
+            border-radius: 12px;
+            font-size: 12px;
+            margin-left: 10px;
+        }
+
+        .game-info .type-tag {
+            display: inline-block;
+            padding: 3px 10px;
+            background: #28a745;
+            color: white;
+            border-radius: 12px;
+            font-size: 12px;
+            margin-left: 5px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #888;
+        }
+
+        .message {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            display: block;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            display: block;
+        }
+
+        .filter-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .filter-bar select {
+            padding: 10px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎮 游戏管理系统</h1>
+            <p>管理端 - 上传和管理网页小游戏</p>
+        </div>
+
+        <div class="nav-links">
+            <a href="index.html">📱 切换到使用端</a>
+        </div>
+
+        <div class="card">
+            <h2>📤 上传游戏</h2>
+            <div id="message" class="message"></div>
+            
+            <div class="tabs">
+                <button class="tab-btn active" onclick="switchTab('file')">上传文件</button>
+                <button class="tab-btn" onclick="switchTab('link')">添加链接</button>
+            </div>
+
+            <div id="fileTab" class="tab-content active">
+                <form id="fileForm">
+                    <div class="form-group">
+                        <label>游戏名称</label>
+                        <input type="text" id="fileName" placeholder="请输入游戏名称" required>
+                    </div>
+                    <div class="form-group">
+                        <label>分类</label>
+                        <select id="fileCategory" required>
+                            <option value="">请选择分类</option>
+                            <option value="一年级">一年级</option>
+                            <option value="二年级">二年级</option>
+                            <option value="三年级">三年级</option>
+                            <option value="四年级">四年级</option>
+                            <option value="五年级">五年级</option>
+                            <option value="六年级">六年级</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>游戏文件 (HTML)</label>
+                        <input type="file" id="gameFile" accept=".html,.htm" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">上传游戏</button>
+                </form>
+            </div>
+
+            <div id="linkTab" class="tab-content">
+                <form id="linkForm">
+                    <div class="form-group">
+                        <label>游戏名称</label>
+                        <input type="text" id="linkName" placeholder="请输入游戏名称" required>
+                    </div>
+                    <div class="form-group">
+                        <label>分类</label>
+                        <select id="linkCategory" required>
+                            <option value="">请选择分类</option>
+                            <option value="一年级">一年级</option>
+                            <option value="二年级">二年级</option>
+                            <option value="三年级">三年级</option>
+                            <option value="四年级">四年级</option>
+                            <option value="五年级">五年级</option>
+                            <option value="六年级">六年级</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>游戏链接地址</label>
+                        <input type="url" id="gameUrl" placeholder="https://example.com/game.html" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">添加游戏</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>📋 游戏列表</h2>
+            <div class="filter-bar">
+                <select id="filterCategory" onchange="loadGames()">
+                    <option value="">全部分类</option>
+                    <option value="一年级">一年级</option>
+                    <option value="二年级">二年级</option>
+                    <option value="三年级">三年级</option>
+                    <option value="四年级">四年级</option>
+                    <option value="五年级">五年级</option>
+                    <option value="六年级">六年级</option>
+                </select>
+            </div>
+            <div id="gamesList" class="games-list">
+                <div class="empty-state">加载中...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 切换标签页
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            if (tab === 'file') {
+                document.querySelector('.tab-btn:nth-child(1)').classList.add('active');
+                document.getElementById('fileTab').classList.add('active');
+            } else {
+                document.querySelector('.tab-btn:nth-child(2)').classList.add('active');
+                document.getElementById('linkTab').classList.add('active');
+            }
+        }
+
+        // 显示消息
+        function showMessage(text, type) {
+            const msg = document.getElementById('message');
+            msg.textContent = text;
+            msg.className = 'message ' + type;
+            setTimeout(() => {
+                msg.className = 'message';
+            }, 3000);
+        }
+
+        // 加载游戏列表
+        async function loadGames() {
+            const filter = document.getElementById('filterCategory').value;
+            let url = '/api/games';
+            if (filter) {
+                url = `/api/games/category/${encodeURIComponent(filter)}`;
+            }
+            
+            try {
+                const res = await fetch(url);
+                const games = await res.json();
+                renderGames(games);
+            } catch (e) {
+                document.getElementById('gamesList').innerHTML = '<div class="empty-state">加载失败，请检查服务器是否启动</div>';
+            }
+        }
+
+        // 渲染游戏列表
+        function renderGames(games) {
+            const container = document.getElementById('gamesList');
+            
+            if (games.length === 0) {
+                container.innerHTML = '<div class="empty-state">暂无游戏</div>';
+                return;
+            }
+
+            container.innerHTML = games.map(game => `
+                <div class="game-item">
+                    <div class="game-info">
+                        <h3>${escapeHtml(game.name)} <span class="category-tag">${escapeHtml(game.category)}</span> <span class="type-tag">${game.type === 'file' ? '文件' : '链接'}</span></h3>
+                        <p>创建时间: ${new Date(game.createdAt).toLocaleString()}</p>
+                    </div>
+                    <button class="btn btn-danger" onclick="deleteGame('${game.id}')">删除</button>
+                </div>
+            `).join('');
+        }
+
+        // HTML转义
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // 删除游戏
+        async function deleteGame(id) {
+            if (!confirm('确定要删除这个游戏吗？')) return;
+            
+            try {
+                const res = await fetch(`/api/games/${id}`, { method: 'DELETE' });
+                const data = await res.json();
+                showMessage('删除成功', 'success');
+                loadGames();
+            } catch (e) {
+                showMessage('删除失败', 'error');
+            }
+        }
+
+        // 上传文件表单
+        document.getElementById('fileForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = new FormData();
+            formData.append('name', document.getElementById('fileName').value);
+            formData.append('category', document.getElementById('fileCategory').value);
+            formData.append('gameFile', document.getElementById('gameFile').files[0]);
+
+            try {
+                const res = await fetch('/api/games/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await res.json();
+                
+                if (res.ok) {
+                    showMessage('上传成功！', 'success');
+                    document.getElementById('fileForm').reset();
+                    loadGames();
+                } else {
+                    showMessage(data.error || '上传失败', 'error');
+                }
+            } catch (e) {
+                showMessage('上传失败，请检查服务器', 'error');
+            }
+        });
+
+        // 添加链接表单
+        document.getElementById('linkForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const data = {
+                name: document.getElementById('linkName').value,
+                category: document.getElementById('linkCategory').value,
+                url: document.getElementById('gameUrl').value
+            };
+
+            try {
+                const res = await fetch('/api/games/link', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                const result = await res.json();
+                
+                if (res.ok) {
+                    showMessage('添加成功！', 'success');
+                    document.getElementById('linkForm').reset();
+                    loadGames();
+                } else {
+                    showMessage(result.error || '添加失败', 'error');
+                }
+            } catch (e) {
+                showMessage('添加失败，请检查服务器', 'error');
+            }
+        });
+
+        // 页面加载时获取游戏列表
+        loadGames();
+    </script>
+</body>
+</html>
